@@ -23,8 +23,7 @@ class ReferenceObjectSerializer<T>(
         }
 
         override fun serialize(
-            encoder: Encoder,
-            value: RefOf.Value<T>
+            encoder: Encoder, value: RefOf.Value<T>
         ) {
             serializer.serialize(encoder, value.value)
         }

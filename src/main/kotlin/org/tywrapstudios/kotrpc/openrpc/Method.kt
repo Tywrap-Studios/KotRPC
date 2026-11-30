@@ -5,6 +5,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Method(
     val name: String,
-    val description: String?,
-    val summary: String?,
+    val description: String? = null,
+    val summary: String? = null,
 )
