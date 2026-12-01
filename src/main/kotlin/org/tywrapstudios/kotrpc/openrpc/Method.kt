@@ -7,4 +7,5 @@ data class Method(
     val name: String,
     val description: String? = null,
     val summary: String? = null,
+    val params: List<ContentDescriptor>,
 )
