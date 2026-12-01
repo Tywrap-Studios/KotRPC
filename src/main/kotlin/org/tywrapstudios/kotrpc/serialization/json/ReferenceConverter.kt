@@ -1,9 +1,8 @@
 package org.tywrapstudios.kotrpc.serialization.json
 
 import org.tywrapstudios.kotrpc.openrpc.OpenRpc
-import org.tywrapstudios.kotrpc.openrpc.Schema
 
-fun RefOf<Schema>.resolve(root: OpenRpc): RefOf.Value<Schema> {
+fun RefOf<JsonSchema>.resolve(root: OpenRpc): RefOf.Value<JsonSchema> {
     return when (this) {
         is RefOf.Value -> this
         is RefOf.Ref -> {

@@ -3,9 +3,9 @@ package org.tywrapstudios.kotrpc.test
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.tywrapstudios.kotrpc.openrpc.OpenRpc
-import org.tywrapstudios.kotrpc.openrpc.Schema
-import org.tywrapstudios.kotrpc.openrpc.SchemaProperty
+import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 import org.tywrapstudios.kotrpc.serialization.json.RefOf
+import org.tywrapstudios.kotrpc.serialization.json.SchemaProperty
 import org.tywrapstudios.kotrpc.serialization.json.resolve
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +14,7 @@ class Tests {
 
     @Serializable
     data class TestObject(
-        val testSchema: RefOf<Schema>
+        val testJsonSchema: RefOf<JsonSchema>
     )
 
     val json = Json {
@@ -52,7 +52,7 @@ class Tests {
 
         val testJson = $$"""
     {
-        "testSchema": {
+        "testJsonSchema": {
             "$ref": "#/components/schemas/test_object"
         }
     }
@@ -64,20 +64,20 @@ class Tests {
         println(testObject)
         println(root)
 
-        val resolvedSchema = testObject.testSchema.resolve(root)
+        val resolvedJsonSchema = testObject.testJsonSchema.resolve(root)
 
-        println(resolvedSchema)
+        println(resolvedJsonSchema)
 
         assertEquals(
             RefOf.Value(
-                Schema(
+                JsonSchema(
                     "object",
                     mapOf(
                         "test_property" to SchemaProperty(type = "string")
                     )
                 )
             ),
-            resolvedSchema
+            resolvedJsonSchema
         )
     }
 
@@ -128,7 +128,7 @@ class Tests {
 
         val testJson = $$"""
     {
-        "testSchema": {
+        "testJsonSchema": {
             "$ref": "#/components/schemas/test_object"
         }
     }
@@ -140,18 +140,18 @@ class Tests {
         println(testObject)
         println(root)
 
-        val resolvedSchema = testObject.testSchema.resolve(root)
+        val resolvedJsonSchema = testObject.testJsonSchema.resolve(root)
 
-        println(resolvedSchema)
+        println(resolvedJsonSchema)
 
         assertEquals(
             RefOf.Value(
-                Schema(
+                JsonSchema(
                     "object",
                     mapOf(
                         "test_array" to SchemaProperty(
                             "array",
-                            RefOf.Value(Schema("string"))
+                            RefOf.Value(JsonSchema("string"))
                         ),
                         "test_array_ref" to SchemaProperty(
                             "array",
@@ -160,16 +160,16 @@ class Tests {
                     )
                 )
             ),
-            resolvedSchema
+            resolvedJsonSchema
         )
 
-        val resolvedTestArrayObject = resolvedSchema.value.properties!!["test_array_ref"]!!.items?.resolve(root)
+        val resolvedTestArrayObject = resolvedJsonSchema.value.properties!!["test_array_ref"]!!.items?.resolve(root)
 
         println(resolvedTestArrayObject)
 
         assertEquals(
             RefOf.Value(
-                Schema(
+                JsonSchema(
                     "object",
                     mapOf(
                         "test" to SchemaProperty(
