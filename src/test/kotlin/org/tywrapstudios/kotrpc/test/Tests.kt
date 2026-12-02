@@ -5,8 +5,9 @@ import kotlinx.serialization.json.Json
 import org.tywrapstudios.kotrpc.openrpc.OpenRpc
 import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 import org.tywrapstudios.kotrpc.serialization.json.RefOf
-import org.tywrapstudios.kotrpc.serialization.json.SchemaProperty
 import org.tywrapstudios.kotrpc.serialization.json.resolve
+import org.tywrapstudios.kotrpc.serialization.json.types.JsonType
+import org.tywrapstudios.kotrpc.serialization.json.types.TypeInformation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -71,9 +72,9 @@ class Tests {
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    "object",
+                    TypeInformation.SingleType(JsonType.OBJECT),
                     mapOf(
-                        "test_property" to SchemaProperty(type = "string")
+                        "test_property" to RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.STRING)))
                     )
                 )
             ),
@@ -147,38 +148,49 @@ class Tests {
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    "object",
+                    TypeInformation.SingleType(JsonType.OBJECT),
                     mapOf(
-                        "test_array" to SchemaProperty(
-                            "array",
-                            RefOf.Value(JsonSchema("string"))
-                        ),
-                        "test_array_ref" to SchemaProperty(
-                            "array",
-                            RefOf.Ref("#/components/schemas/test_array_object")
-                        )
+                        "test_array" to RefOf.Value(JsonSchema(
+                            TypeInformation.SingleType(JsonType.ARRAY),
+                            items = RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.STRING)))
+                        )),
+                        "test_array_ref" to RefOf.Value(JsonSchema(
+                            TypeInformation.SingleType(JsonType.ARRAY),
+                            items = RefOf.Ref("#/components/schemas/test_array_object")
+                        ))
                     )
                 )
             ),
             resolvedJsonSchema
         )
 
-        val resolvedTestArrayObject = resolvedJsonSchema.value.properties!!["test_array_ref"]!!.items?.resolve(root)
+        val resolvedTestArrayObject = resolvedJsonSchema.value.properties!!["test_array_ref"]!!.resolve(root).value.items?.resolve(root)
 
         println(resolvedTestArrayObject)
 
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    "object",
+                    TypeInformation.SingleType(JsonType.OBJECT),
                     mapOf(
-                        "test" to SchemaProperty(
-                            "string"
-                        )
+                        "test" to RefOf.Value(JsonSchema(
+                            TypeInformation.SingleType(JsonType.STRING)
+                        ))
                     )
                 )
             ),
             resolvedTestArrayObject
         )
+    }
+
+    @Test
+    fun `test minecraft openrpc`() {
+        val testJson = javaClass.getResourceAsStream("/openrpc.json")
+            ?.bufferedReader()
+            ?.use { it.readText() }
+
+        val decode = json.decodeFromString<OpenRpc>(testJson!!)
+
+        println(decode)
     }
 }
