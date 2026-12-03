@@ -5,5 +5,6 @@ import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 
 @Serializable
 data class Components(
-    val schemas: Map<String, JsonSchema>
+    val schemas: Map<String, JsonSchema>,
+    val errors: Map<String, Error>
 )
