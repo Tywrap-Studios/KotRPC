@@ -7,7 +7,7 @@ data class OpenRpc(
     val openrpc: String,
     val info: Info,
     val methods: List<Method>,
-    val components: Components? = null
+    val components: Components = Components()
 )
 
 @Serializable

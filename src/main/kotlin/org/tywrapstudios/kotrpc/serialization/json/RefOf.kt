@@ -17,7 +17,7 @@ fun RefOf<JsonSchema>.resolve(root: OpenRpc): RefOf.Value<JsonSchema> {
         is RefOf.Value -> this
         is RefOf.Ref -> {
             val ref = this.ref.removePrefix("#/components/schemas/")
-            val value = root.components!!.schemas[ref] ?: error("Reference $ref not found in components")
+            val value = root.components.schemas[ref] ?: error("Reference $ref not found in components")
             RefOf.Value(value)
         }
     }
@@ -28,7 +28,7 @@ fun RefOf<Error>.resolve(root: OpenRpc): RefOf.Value<Error> {
         is RefOf.Value -> this
         is RefOf.Ref -> {
             val ref = this.ref.removePrefix("#/components/errors/")
-            val value = root.components!!.errors[ref] ?: error("Reference $ref not found in components")
+            val value = root.components.errors[ref] ?: error("Reference $ref not found in components")
             RefOf.Value(value)
         }
     }

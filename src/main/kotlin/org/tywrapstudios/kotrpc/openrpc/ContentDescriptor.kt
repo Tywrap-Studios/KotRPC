@@ -7,8 +7,8 @@ import org.tywrapstudios.kotrpc.serialization.json.RefOf
 @Serializable
 data class ContentDescriptor(
     val name: String,
-    val description: String? = null,
-    val summary: String? = null,
+    val description: String = "",
+    val summary: String = "",
     val schema: RefOf<JsonSchema>,
     val required: Boolean = false,
     val deprecated: Boolean = false

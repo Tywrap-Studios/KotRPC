@@ -6,9 +6,9 @@ import org.tywrapstudios.kotrpc.serialization.json.RefOf
 @Serializable
 data class Method(
     val name: String,
-    val description: String? = null,
-    val summary: String? = null,
+    val description: String = "",
+    val summary: String = "",
     val params: List<ContentDescriptor>,
     val result: ContentDescriptor? = null,
-    val errors: List<RefOf<Error>>? = null
+    val errors: List<RefOf<Error>> = emptyList()
 )
