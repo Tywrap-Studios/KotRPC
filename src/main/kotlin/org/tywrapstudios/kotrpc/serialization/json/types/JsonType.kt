@@ -1,22 +1,23 @@
 package org.tywrapstudios.kotrpc.serialization.json.types
 
 import kotlinx.serialization.SerialName
+import kotlin.reflect.KClass
 
-enum class JsonType {
+enum class JsonType(val type: KClass<*>) {
     @SerialName("string")
-    STRING,
+    STRING(String::class),
     @SerialName("number")
-    NUMBER,
+    NUMBER(Number::class),
     @SerialName("integer")
-    INTEGER,
+    INTEGER(Int::class),
     @SerialName("object")
-    OBJECT,
+    OBJECT(Any::class),
     @SerialName("array")
-    ARRAY,
+    ARRAY(List::class),
     @SerialName("boolean")
-    BOOLEAN,
+    BOOLEAN(Boolean::class),
     @SerialName("null")
-    NULL
+    NULL(Nothing::class)
 }
 
 //fun TypeInformation.getTypes() = when (this) {
