@@ -12,6 +12,7 @@ sealed class RefOf<out T> {
     data class Ref(@SerialName($$"$ref") val ref: String) : RefOf<Nothing>()
 }
 
+@JvmName("resolveJsonSchema")
 fun RefOf<JsonSchema>.resolve(root: OpenRpc): RefOf.Value<JsonSchema> {
     return when (this) {
         is RefOf.Value -> this
@@ -23,6 +24,7 @@ fun RefOf<JsonSchema>.resolve(root: OpenRpc): RefOf.Value<JsonSchema> {
     }
 }
 
+@JvmName("resolveError")
 fun RefOf<Error>.resolve(root: OpenRpc): RefOf.Value<Error> {
     return when (this) {
         is RefOf.Value -> this

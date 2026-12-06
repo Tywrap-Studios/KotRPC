@@ -1,0 +1,81 @@
+package org.tywrapstudios.kotrpc.generator.test
+
+import org.tywrapstudios.kotrpc.generator.input.MethodInputData
+import org.tywrapstudios.kotrpc.generator.input.ParamInputData
+import org.tywrapstudios.kotrpc.generator.input.ResultInputData
+import org.tywrapstudios.kotrpc.openrpc.ContentDescriptor
+import org.tywrapstudios.kotrpc.openrpc.Info
+import org.tywrapstudios.kotrpc.openrpc.Method
+import org.tywrapstudios.kotrpc.openrpc.OpenRpc
+import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
+import org.tywrapstudios.kotrpc.serialization.json.RefOf
+import org.tywrapstudios.kotrpc.serialization.json.types.JsonType
+import org.tywrapstudios.kotrpc.serialization.json.types.TypeInformation
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class Tests {
+    @Test
+    fun `openrpc object transformation`() {
+        val root = OpenRpc(
+            "",
+            Info("", ""),
+            emptyList()
+        )
+
+        val method = Method(
+            name = "testMethod",
+            params = listOf(
+                ContentDescriptor(
+                    name = "test1",
+                    schema = RefOf.Value(JsonSchema(
+                        type = TypeInformation.SingleType(JsonType.STRING)
+                    ))
+                ),
+                ContentDescriptor(
+                    name = "test2",
+                    schema = RefOf.Value(JsonSchema(
+                        type = TypeInformation.MultipleTypes(listOf(JsonType.STRING, JsonType.NUMBER))
+                    ))
+                )
+            )
+        )
+
+        val methodInputs = MethodInputData.fromMethod(method, root)
+
+        println(methodInputs)
+
+        val expected = listOf(
+            MethodInputData(
+                name = "testMethod",
+                params = listOf(
+                    ParamInputData(
+                        name = "test1",
+                        type = String::class
+                    ),
+                    ParamInputData(
+                        name = "test2",
+                        type = String::class
+                    )
+                ),
+                result = ResultInputData(Unit::class)
+            ),
+            MethodInputData(
+                name = "testMethod",
+                params = listOf(
+                    ParamInputData(
+                        name = "test1",
+                        type = String::class
+                    ),
+                    ParamInputData(
+                        name = "test2",
+                        type = Number::class
+                    )
+                ),
+                result = ResultInputData(Unit::class)
+            )
+        )
+
+        assertEquals(expected, methodInputs)
+    }
+}

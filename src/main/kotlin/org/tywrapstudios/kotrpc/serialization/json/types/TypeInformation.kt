@@ -6,4 +6,10 @@ import kotlinx.serialization.Serializable
 sealed class TypeInformation {
     data class SingleType(val type: JsonType) : TypeInformation()
     data class MultipleTypes(val types: List<JsonType>) : TypeInformation()
+
+    @JvmName("getJsonTypes")
+    fun getTypes(): List<JsonType> = when (this) {
+        is SingleType -> listOf(type)
+        is MultipleTypes -> types
+    }
 }
