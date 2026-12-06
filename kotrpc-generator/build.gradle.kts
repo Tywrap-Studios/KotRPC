@@ -11,6 +11,7 @@ repositories {
 
 dependencies {
     implementation(libs.kotlinpoet)
+    implementation(libs.ktor.client.core)
     implementation(rootProject)
 
     testImplementation(kotlin("test"))

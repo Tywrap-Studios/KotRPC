@@ -1,5 +1,7 @@
 package org.tywrapstudios.kotrpc.generator.test
 
+import com.squareup.kotlinpoet.FileSpec
+import org.tywrapstudios.kotrpc.generator.impl.MethodGenerator
 import org.tywrapstudios.kotrpc.generator.input.MethodInputData
 import org.tywrapstudios.kotrpc.generator.input.ParamInputData
 import org.tywrapstudios.kotrpc.generator.input.ResultInputData
@@ -77,5 +79,33 @@ class Tests {
         )
 
         assertEquals(expected, methodInputs)
+    }
+
+    @Test
+    fun `test method generation`() {
+        val method = MethodInputData(
+            name = "testMethod",
+            params = listOf(
+                ParamInputData(
+                    name = "test1",
+                    type = String::class
+                ),
+                ParamInputData(
+                    name = "test2",
+                    type = String::class
+                )
+            ),
+            result = ResultInputData(Unit::class)
+        )
+
+        val generated = MethodGenerator().generate(method)
+        println(generated.toString())
+
+        val fileSpec = FileSpec
+            .builder("org.tywrapstudios.kotrpc.generated", "Test")
+            .addFunction(generated)
+            .build()
+
+        println(fileSpec.toString())
     }
 }
