@@ -1,6 +1,7 @@
 package org.tywrapstudios.kotrpc.generator.test
 
 import com.squareup.kotlinpoet.FileSpec
+import kotlinx.serialization.json.Json
 import org.tywrapstudios.kotrpc.generator.impl.MethodGenerator
 import org.tywrapstudios.kotrpc.generator.input.MethodInputData
 import org.tywrapstudios.kotrpc.generator.input.ParamInputData
@@ -17,6 +18,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Tests {
+
+    val json = Json {
+        ignoreUnknownKeys = true
+    }
+
     @Test
     fun `openrpc object transformation`() {
         val root = OpenRpc(
@@ -82,7 +88,7 @@ class Tests {
     }
 
     @Test
-    fun `test method generation`() {
+    fun `test notification generation`() {
         val method = MethodInputData(
             name = "testMethod",
             params = listOf(
@@ -102,8 +108,59 @@ class Tests {
         println(generated.toString())
 
         val fileSpec = FileSpec
-            .builder("org.tywrapstudios.kotrpc.generated", "Test")
+            .builder("org.tywrapstudios.kotrpc.generated", "TestResult")
             .addFunction(generated)
+            .build()
+
+        println(fileSpec.toString())
+    }
+
+    @Test
+    fun `test call generation`() {
+        val method = MethodInputData(
+            name = "testMethod",
+            params = listOf(
+                ParamInputData(
+                    name = "test1",
+                    type = String::class
+                ),
+                ParamInputData(
+                    name = "test2",
+                    type = String::class
+                )
+            ),
+            result = ResultInputData(Int::class)
+        )
+
+        val generated = MethodGenerator().generate(method)
+        println(generated.toString())
+
+        val fileSpec = FileSpec
+            .builder("org.tywrapstudios.kotrpc.generated", "TestResult")
+            .addFunction(generated)
+            .build()
+
+        println(fileSpec.toString())
+    }
+
+    @Test
+    fun `test generation with minecraft`() {
+        val testJson = javaClass.getResourceAsStream("/openrpc.json")
+            ?.bufferedReader()
+            ?.use { it.readText() }
+
+        val decode = json.decodeFromString<OpenRpc>(testJson!!)
+
+        val methodInputs = decode.methods.flatMap { MethodInputData.fromMethod(it, decode) }
+
+        val fileSpec = FileSpec
+            .builder("org.tywrapstudios.kotrpc.generated", "TestResult")
+            .apply {
+                methodInputs.forEach { methodInput ->
+                    val generated = MethodGenerator().generate(methodInput)
+                    addFunction(generated)
+                }
+            }
             .build()
 
         println(fileSpec.toString())

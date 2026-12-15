@@ -15,6 +15,7 @@ dependencies {
     implementation(rootProject)
 
     testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.serialization.json)
 }
 
 kotlin {

@@ -6,6 +6,9 @@ import org.tywrapstudios.kotrpc.serialization.openrpc.OpenRpc
 import org.tywrapstudios.kotrpc.serialization.json.resolve
 import kotlin.reflect.KClass
 
+// TODO: Use KType instead of KClass to improve the handling of type parameters
+//  in e.g. collection types.
+
 data class MethodInputData(
     val name: String,
     val params: List<ParamInputData>,
