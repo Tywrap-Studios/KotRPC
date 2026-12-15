@@ -1,4 +1,4 @@
-package org.tywrapstudios.kotrpc.openrpc
+package org.tywrapstudios.kotrpc.serialization.openrpc
 
 import kotlinx.serialization.Serializable
 import org.tywrapstudios.kotrpc.serialization.json.JsonSchema

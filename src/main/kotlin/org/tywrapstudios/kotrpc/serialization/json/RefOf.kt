@@ -2,8 +2,8 @@ package org.tywrapstudios.kotrpc.serialization.json
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.tywrapstudios.kotrpc.openrpc.OpenRpc
-import org.tywrapstudios.kotrpc.openrpc.Error
+import org.tywrapstudios.kotrpc.serialization.openrpc.OpenRpc
+import org.tywrapstudios.kotrpc.serialization.openrpc.Error
 
 @Serializable(with = ReferenceObjectSerializer::class)
 sealed class RefOf<out T> {

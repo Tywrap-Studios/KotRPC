@@ -1,4 +1,4 @@
-package org.tywrapstudios.kotrpc.generator.data
+package org.tywrapstudios.kotrpc.serialization.jsonrpc
 
 data class JsonRpcRequest(
     val jsonrpc: String,

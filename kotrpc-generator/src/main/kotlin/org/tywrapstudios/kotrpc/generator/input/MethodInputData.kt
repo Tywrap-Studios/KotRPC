@@ -1,8 +1,8 @@
 package org.tywrapstudios.kotrpc.generator.input
 
-import org.tywrapstudios.kotrpc.openrpc.ContentDescriptor
-import org.tywrapstudios.kotrpc.openrpc.Method
-import org.tywrapstudios.kotrpc.openrpc.OpenRpc
+import org.tywrapstudios.kotrpc.serialization.openrpc.ContentDescriptor
+import org.tywrapstudios.kotrpc.serialization.openrpc.Method
+import org.tywrapstudios.kotrpc.serialization.openrpc.OpenRpc
 import org.tywrapstudios.kotrpc.serialization.json.resolve
 import kotlin.reflect.KClass
 

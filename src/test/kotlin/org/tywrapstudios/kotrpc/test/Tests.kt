@@ -2,7 +2,7 @@ package org.tywrapstudios.kotrpc.test
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.tywrapstudios.kotrpc.openrpc.OpenRpc
+import org.tywrapstudios.kotrpc.serialization.openrpc.OpenRpc
 import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 import org.tywrapstudios.kotrpc.serialization.json.RefOf
 import org.tywrapstudios.kotrpc.serialization.json.resolve

@@ -1,16 +1,17 @@
 package org.tywrapstudios.kotrpc.generator.impl
 
 import com.squareup.kotlinpoet.FunSpec
-import io.ktor.client.HttpClient
+import org.tywrapstudios.kotrpc.client.JsonRpcClient
+import org.tywrapstudios.kotrpc.exception.ResponseError
 import org.tywrapstudios.kotrpc.generator.KotRpcGenerator
-import org.tywrapstudios.kotrpc.generator.data.JsonRpcRequest
+import org.tywrapstudios.kotrpc.serialization.jsonrpc.JsonRpcRequest
 import org.tywrapstudios.kotrpc.generator.input.MethodInputData
 
 class MethodGenerator : KotRpcGenerator<MethodInputData, FunSpec> {
     override fun generate(input: MethodInputData): FunSpec {
         return FunSpec
             .builder(input.name)
-            .receiver(HttpClient::class)
+            .receiver(JsonRpcClient::class)
             .apply {
                 for ((name, type) in input.params) {
                     addParameter(name, type)
@@ -19,6 +20,18 @@ class MethodGenerator : KotRpcGenerator<MethodInputData, FunSpec> {
             }
             .addStatement("val request = %T(jsonrpc = %S, method = %S, params = listOf(${input.params.joinToString(", ") { it.name }}), id = id)",
                 JsonRpcRequest::class, "2.0", input.name)
+            .apply {
+                if (input.result.type == Unit::class) {
+                    addStatement("notify(request)")
+                } else {
+                    addStatement("val response = call<%T>(request)", input.result.type)
+                    beginControlFlow("if (response.error != null)")
+                    addStatement("throw %T(response.error)", ResponseError::class)
+                    nextControlFlow("else")
+                    addStatement("return response.result!!")
+                    endControlFlow()
+                }
+            }
             .returns(input.result.type)
             .build()
     }
