@@ -72,9 +72,9 @@ class Tests {
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    TypeInformation.SingleType(JsonType.OBJECT),
+                    TypeInformation.SingleType(JsonType.JsonObject),
                     mapOf(
-                        "test_property" to RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.STRING)))
+                        "test_property" to RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.JsonString)))
                     )
                 )
             ),
@@ -148,14 +148,14 @@ class Tests {
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    TypeInformation.SingleType(JsonType.OBJECT),
+                    TypeInformation.SingleType(JsonType.JsonObject),
                     mapOf(
                         "test_array" to RefOf.Value(JsonSchema(
-                            TypeInformation.SingleType(JsonType.ARRAY),
-                            items = RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.STRING)))
+                            TypeInformation.SingleType(JsonType.JsonArray),
+                            items = RefOf.Value(JsonSchema(TypeInformation.SingleType(JsonType.JsonString)))
                         )),
                         "test_array_ref" to RefOf.Value(JsonSchema(
-                            TypeInformation.SingleType(JsonType.ARRAY),
+                            TypeInformation.SingleType(JsonType.JsonArray),
                             items = RefOf.Ref("#/components/schemas/test_array_object")
                         ))
                     )
@@ -164,17 +164,17 @@ class Tests {
             resolvedJsonSchema
         )
 
-        val resolvedTestArrayObject = resolvedJsonSchema.value.properties!!["test_array_ref"]!!.resolve(root).value.items?.resolve(root)
+        val resolvedTestArrayObject = resolvedJsonSchema.value.properties["test_array_ref"]!!.resolve(root).value.items?.resolve(root)
 
         println(resolvedTestArrayObject)
 
         assertEquals(
             RefOf.Value(
                 JsonSchema(
-                    TypeInformation.SingleType(JsonType.OBJECT),
+                    TypeInformation.SingleType(JsonType.JsonObject),
                     mapOf(
                         "test" to RefOf.Value(JsonSchema(
-                            TypeInformation.SingleType(JsonType.STRING)
+                            TypeInformation.SingleType(JsonType.JsonString)
                         ))
                     )
                 )

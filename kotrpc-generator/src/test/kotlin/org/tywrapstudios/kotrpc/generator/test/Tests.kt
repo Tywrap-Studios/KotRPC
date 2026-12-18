@@ -14,6 +14,7 @@ import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 import org.tywrapstudios.kotrpc.serialization.json.RefOf
 import org.tywrapstudios.kotrpc.serialization.json.types.JsonType
 import org.tywrapstudios.kotrpc.serialization.json.types.TypeInformation
+import kotlin.reflect.typeOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,13 +38,13 @@ class Tests {
                 ContentDescriptor(
                     name = "test1",
                     schema = RefOf.Value(JsonSchema(
-                        type = TypeInformation.SingleType(JsonType.STRING)
+                        type = TypeInformation.SingleType(JsonType.JsonString)
                     ))
                 ),
                 ContentDescriptor(
                     name = "test2",
                     schema = RefOf.Value(JsonSchema(
-                        type = TypeInformation.MultipleTypes(listOf(JsonType.STRING, JsonType.NUMBER))
+                        type = TypeInformation.MultipleTypes(listOf(JsonType.JsonString, JsonType.JsonNumber))
                     ))
                 )
             )
@@ -59,28 +60,28 @@ class Tests {
                 params = listOf(
                     ParamInputData(
                         name = "test1",
-                        type = String::class
+                        type = typeOf<String>()
                     ),
                     ParamInputData(
                         name = "test2",
-                        type = String::class
+                        type = typeOf<String>()
                     )
                 ),
-                result = ResultInputData(Unit::class)
+                result = ResultInputData(typeOf<Unit>())
             ),
             MethodInputData(
                 name = "testMethod",
                 params = listOf(
                     ParamInputData(
                         name = "test1",
-                        type = String::class
+                        type = typeOf<String>()
                     ),
                     ParamInputData(
                         name = "test2",
-                        type = Number::class
+                        type = typeOf<Number>()
                     )
                 ),
-                result = ResultInputData(Unit::class)
+                result = ResultInputData(typeOf<Unit>())
             )
         )
 
@@ -94,14 +95,14 @@ class Tests {
             params = listOf(
                 ParamInputData(
                     name = "test1",
-                    type = String::class
+                    type = typeOf<String>()
                 ),
                 ParamInputData(
                     name = "test2",
-                    type = String::class
+                    type = typeOf<String>()
                 )
             ),
-            result = ResultInputData(Unit::class)
+            result = ResultInputData(typeOf<Unit>())
         )
 
         val generated = MethodGenerator().generate(method)
@@ -122,14 +123,14 @@ class Tests {
             params = listOf(
                 ParamInputData(
                     name = "test1",
-                    type = String::class
+                    type = typeOf<String>()
                 ),
                 ParamInputData(
                     name = "test2",
-                    type = String::class
+                    type = typeOf<String>()
                 )
             ),
-            result = ResultInputData(Int::class)
+            result = ResultInputData(typeOf<Int>())
         )
 
         val generated = MethodGenerator().generate(method)
@@ -162,6 +163,8 @@ class Tests {
                 }
             }
             .build()
+
+        methodInputs.forEach(::println)
 
         println(fileSpec.toString())
     }

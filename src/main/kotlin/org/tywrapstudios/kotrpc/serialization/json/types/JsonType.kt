@@ -1,26 +1,37 @@
 package org.tywrapstudios.kotrpc.serialization.json.types
 
-import kotlinx.serialization.SerialName
-import kotlin.reflect.KClass
+import javax.lang.model.type.NullType
+import kotlin.reflect.KType
+import kotlin.reflect.typeOf
 
-enum class JsonType(val type: KClass<*>) {
-    @SerialName("string")
-    STRING(String::class),
-    @SerialName("number")
-    NUMBER(Number::class),
-    @SerialName("integer")
-    INTEGER(Int::class),
-    @SerialName("object")
-    OBJECT(Any::class),
-    @SerialName("array")
-    ARRAY(List::class),
-    @SerialName("boolean")
-    BOOLEAN(Boolean::class),
-    @SerialName("null")
-    NULL(Nothing::class)
+sealed class JsonType(open val type: KType, val name: String) {
+
+    companion object {
+        fun valueOf(name: String): JsonType {
+            return when (name) {
+                "string" -> JsonString
+                "number" -> JsonNumber
+                "integer" -> JsonInteger
+                "boolean" -> JsonBoolean
+                "object" -> JsonObject
+                "array" -> JsonArray
+                "null" -> JsonNull
+                else -> throw IllegalArgumentException("Unknown JSON type: $name")
+            }
+        }
+    }
+
+    object JsonString : JsonType(typeOf<String>(), "string")
+
+    object JsonNumber : JsonType(typeOf<Number>(), "number")
+
+    object JsonInteger : JsonType(typeOf<Int>(), "integer")
+
+    object JsonBoolean : JsonType(typeOf<Boolean>(), "boolean")
+
+    object JsonObject : JsonType(typeOf<Any>(), "object")
+
+    object JsonArray : JsonType(typeOf<List<*>>(), "array")
+
+    object JsonNull : JsonType(typeOf<NullType>(), "null")
 }
-
-//fun TypeInformation.getTypes() = when (this) {
-//    is TypeInformation.SingleType -> listOf(type)
-//    is TypeInformation.MultipleTypes -> types
-//}

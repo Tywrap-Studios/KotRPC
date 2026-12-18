@@ -4,10 +4,11 @@ import org.tywrapstudios.kotrpc.serialization.openrpc.ContentDescriptor
 import org.tywrapstudios.kotrpc.serialization.openrpc.Method
 import org.tywrapstudios.kotrpc.serialization.openrpc.OpenRpc
 import org.tywrapstudios.kotrpc.serialization.json.resolve
-import kotlin.reflect.KClass
-
-// TODO: Use KType instead of KClass to improve the handling of type parameters
-//  in e.g. collection types.
+import org.tywrapstudios.kotrpc.serialization.json.types.JsonType
+import kotlin.reflect.KType
+import kotlin.reflect.KTypeProjection
+import kotlin.reflect.full.createType
+import kotlin.reflect.typeOf
 
 data class MethodInputData(
     val name: String,
@@ -31,7 +32,7 @@ data class MethodInputData(
             val inters = mutableListOf<InterMethodInputData>()
             val params = method.params.map { ParamInputData.fromContentDescriptor(it, root) }
             val results = method.result?.let { ResultInputData.fromContentDescriptor(it, root) } ?: listOf(
-                ResultInputData(Unit::class)
+                ResultInputData(typeOf<Unit>())
             )
 
             if (params.isEmpty()) {
@@ -64,29 +65,50 @@ data class MethodInputData(
 
 data class ParamInputData(
     val name: String,
-    val type: KClass<*>,
+    val type: KType,
 ) {
     companion object {
         fun fromContentDescriptor(descriptor: ContentDescriptor, root: OpenRpc): List<ParamInputData> {
-            return descriptor.schema.resolve(root).value.type.getTypes().map {
-                ParamInputData(
-                    descriptor.name,
-                    it.type
-                )
+            val schema = descriptor.schema.resolve(root).value
+            return schema.type.getTypes().flatMap {
+                if (it is JsonType.JsonArray) {
+                    schema.items!!.resolve(root).value.type.getTypes().map { item ->
+                        val projection = KTypeProjection.invariant(item.type)
+                        ParamInputData(
+                            descriptor.name,
+                            List::class.createType(listOf(projection))
+                        )
+                    }
+                } else {
+                    listOf(ParamInputData(
+                        descriptor.name,
+                        it.type
+                    ))
+                }
             }
         }
     }
 }
 
 data class ResultInputData(
-    val type: KClass<*>,
+    val type: KType,
 ) {
     companion object {
         fun fromContentDescriptor(descriptor: ContentDescriptor, root: OpenRpc): List<ResultInputData> {
-            return descriptor.schema.resolve(root).value.type.getTypes().map {
-                ResultInputData(
-                    it.type
-                )
+            val schema = descriptor.schema.resolve(root).value
+            return schema.type.getTypes().flatMap {
+                if (it is JsonType.JsonArray) {
+                    schema.items!!.resolve(root).value.type.getTypes().map { item ->
+                        val projection = KTypeProjection.invariant(item.type)
+                        ResultInputData(
+                            List::class.createType(listOf(projection))
+                        )
+                    }
+                } else {
+                    listOf(ResultInputData(
+                        it.type
+                    ))
+                }
             }
         }
     }
