@@ -12,7 +12,7 @@ import kotlin.reflect.typeOf
 class MethodGenerator : KotRpcGenerator<MethodInputData, FunSpec> {
     override fun generate(input: MethodInputData): FunSpec {
         return FunSpec
-            .builder(input.name)
+            .builder(input.name.replace("([.;\\[\\]/<>:\\\\])".toRegex(), "_"))
             .receiver(JsonRpcClient::class)
             .apply {
                 for ((name, type) in input.params) {

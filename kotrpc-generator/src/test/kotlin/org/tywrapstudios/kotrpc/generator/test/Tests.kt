@@ -14,6 +14,7 @@ import org.tywrapstudios.kotrpc.serialization.json.JsonSchema
 import org.tywrapstudios.kotrpc.serialization.json.RefOf
 import org.tywrapstudios.kotrpc.serialization.json.types.JsonType
 import org.tywrapstudios.kotrpc.serialization.json.types.TypeInformation
+import kotlin.io.path.Path
 import kotlin.reflect.typeOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -156,6 +157,7 @@ class Tests {
 
         val fileSpec = FileSpec
             .builder("org.tywrapstudios.kotrpc.generated", "TestResult")
+            .addFileComment("### This file is GENERATED. Do not edit. ###")
             .apply {
                 methodInputs.forEach { methodInput ->
                     val generated = MethodGenerator().generate(methodInput)
@@ -164,8 +166,7 @@ class Tests {
             }
             .build()
 
-        methodInputs.forEach(::println)
-
         println(fileSpec.toString())
+        fileSpec.writeTo(Path("../src/test/kotlin"))
     }
 }
