@@ -158,6 +158,7 @@ class Tests {
         val fileSpec = FileSpec
             .builder("org.tywrapstudios.kotrpc.generated", "TestResult")
             .addFileComment("### This file is GENERATED. Do not edit. ###")
+            .indent("    ")
             .apply {
                 methodInputs.forEach { methodInput ->
                     val generated = MethodGenerator().generate(methodInput)
